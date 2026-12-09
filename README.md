@@ -1,6 +1,10 @@
 SQLAlchemy dialect for Google Cloud Datastore in Firestore mode
 ========================
 
+## Maintenance status
+
+This project is in maintenance mode. Maintenance focuses on bug fixes, security fixes, and compatibility with SQLAlchemy and Apache Superset.
+
 ## Installation
 
 Install from PyPI:
@@ -34,8 +38,7 @@ with engine.connect() as conn:
 
 <img src="assets/pie.png">
 
-> [!WARNING]
-> Please note: Not all GQL and SQL syntax has been fully tested. Should you encounter any bugs, please post the relevant query and open an issue on GitHub.
+SQL and GQL syntax coverage varies by query. If you encounter a query error, open a GitHub issue with a minimal reproducible query and the package version.
 
 ## How to contribute
 
