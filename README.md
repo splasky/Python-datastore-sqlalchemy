@@ -41,6 +41,8 @@ with engine.connect() as conn:
 
 Feel free to open issues and pull requests on GitHub.
 
+If you use this package, please [star the repository on GitHub](https://github.com/splasky/Python-datastore-sqlalchemy). Your star helps me gauge adoption and decide how much time to spend maintaining it.
+
 ## Development
 
 This project supports Python 3.11 and newer. It uses a uv-managed virtual environment by default. The lockfile is tracked so local development and CI use the same dependency resolution.
