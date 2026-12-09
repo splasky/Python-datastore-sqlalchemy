@@ -19,6 +19,8 @@
 """Unit tests for base.py CloudDatastoreDialect (no emulator required)."""
 from unittest.mock import MagicMock, patch
 
+import pytest
+from sqlalchemy import exc
 from sqlalchemy.engine.url import make_url
 
 from sqlalchemy_datastore import CloudDatastoreDialect, datastore_dbapi
@@ -302,3 +304,23 @@ def test_create_connect_args_no_database():
             database=None,
         )
         assert d.database_id is None
+
+
+def test_create_connect_args_rejects_missing_project():
+    dialect = CloudDatastoreDialect()
+    with patch("sqlalchemy_datastore.base.create_datastore_client") as create_client:
+        create_client.return_value = (MagicMock(project=None), MagicMock())
+        with pytest.raises(exc.ArgumentError, match="project_id is required"):
+            dialect.create_connect_args(make_url("datastore://"))
+
+
+def test_get_table_names_ignores_missing_and_non_string_key_names():
+    dialect = CloudDatastoreDialect()
+    dialect._client = MagicMock()
+    dialect._client.query.return_value.fetch.return_value = [
+        MagicMock(key=None),
+        MagicMock(key=MagicMock(name=None)),
+        MagicMock(key=MagicMock()),
+    ]
+
+    assert dialect.get_table_names(None) == []

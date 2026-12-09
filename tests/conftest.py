@@ -37,14 +37,10 @@ registry.register("datastore", "sqlalchemy_datastore", "CloudDatastoreDialect")
 TEST_PROJECT = "python-datastore-sqlalchemy"
 
 
-# Fixture example (add this to your conftest.py)
 @pytest.fixture
-def conn(test_datasets):
-    """Database connection fixture - implement according to your setup"""
-    os.environ["DATASTORE_EMULATOR_HOST"] = "localhost:8081"
-    engine = create_engine(f"datastore://{TEST_PROJECT}", echo=True)
-    conn = engine.connect()
-    return conn
+def conn(engine):
+    with engine.connect() as connection:
+        yield connection
 
 
 @pytest.fixture(scope="session")
@@ -122,7 +118,7 @@ def clear_existing_data(client):
             client.delete_multi(keys)
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def test_datasets(datastore_client):
     client = datastore_client
     clear_existing_data(client)
@@ -270,9 +266,11 @@ def test_datasets(datastore_client):
 
 @pytest.fixture(scope="session")
 def engine(test_datasets):
-    os.environ["DATASTORE_EMULATOR_HOST"] = "localhost:8081"
     engine = create_engine(f"datastore://{TEST_PROJECT}", echo=True)
-    return engine
+    try:
+        yield engine
+    finally:
+        engine.dispose()
 
 
 @pytest.fixture(scope="function")
