@@ -192,14 +192,6 @@ class Cursor:
                         for val in tuple_expr.expressions:
                             row_values.append(self._parse_insert_value(val, parameters))
                         values_list.append(row_values)
-            elif values_expr:
-                # Single row VALUES clause
-                row_values = []
-                if hasattr(values_expr, "expressions"):
-                    for val in values_expr.expressions:
-                        row_values.append(self._parse_insert_value(val, parameters))
-                    values_list.append(row_values)
-
             # Create entities and insert them
             entities_created = 0
             for row_values in values_list:
