@@ -1062,6 +1062,10 @@ class Cursor:
                 return field_val != blob_bytes
             return True
 
+        # Superset can put NOT before the column in the original SQL.
+        condition = re.sub(
+            r"^NOT\s+(\w+)\s+IN\b", r"\1 NOT IN", condition, flags=re.IGNORECASE
+        )
         # Handle NOT IN / NOT IN ARRAY
         not_in_match = re.match(
             r"(\w+)\s+NOT\s+IN\s+(?:ARRAY\s*)?\(([^)]+)\)",
