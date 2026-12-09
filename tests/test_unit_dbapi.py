@@ -1414,3 +1414,14 @@ def test_exception_hierarchy():
     assert issubclass(InternalError, DatabaseError)
     assert issubclass(ProgrammingError, DatabaseError)
     assert issubclass(DBWarning, Exception)
+
+
+@pytest.mark.parametrize("values, ages", [("(25)", [25]), ("(25), (30)", [25, 30])])
+def test_insert_values_preserves_each_row(values, ages):
+    client = MagicMock()
+    cursor = Connection(client).cursor()
+
+    cursor.execute(f"INSERT INTO users (age) VALUES {values}")
+
+    assert cursor.rowcount == len(ages)
+    assert [call.args[0]["age"] for call in client.put.call_args_list] == ages
