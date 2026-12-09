@@ -34,6 +34,12 @@ with engine.connect() as conn:
     print(result.fetchall())
 ```
 
+The Datastore URL accepts `database`, `location`, `credentials_path`,
+`credentials_base64`, `arraysize`, `list_tables_page_size`, and
+`user_supplied_client` as query parameters. It also accepts a project in the
+host and an optional dataset in the URL path. Remove BigQuery-only options
+such as `dry_run` and `destination` when migrating an existing URL.
+
 ## Preview
 
 <img src="assets/pie.png">

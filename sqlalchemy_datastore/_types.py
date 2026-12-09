@@ -18,8 +18,6 @@
 # CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 import sqlalchemy.types
-import sqlalchemy.util
-from google.cloud.bigquery.schema import SchemaField
 
 _type_map = {
     "ARRAY": sqlalchemy.types.ARRAY,
@@ -79,69 +77,3 @@ _property_type = {
     "NULL": NULL_TYPE(),
     "String": STRING(),
 }
-
-
-def _get_transitive_schema_fields(fields):
-    """
-    Recurse into record type and return all the nested field names.
-    As contributed by @sumedhsakdeo on issue #17
-    """
-    results = []
-    for field in fields:
-        results += [field]
-        if field.field_type in STRUCT_FIELD_TYPES and field.mode != "REPEATED":
-            sub_fields = [
-                SchemaField.from_api_repr(
-                    dict(f.to_api_repr(), name=f"{field.name}.{f.name}")
-                )
-                for f in field.fields
-            ]
-            results += _get_transitive_schema_fields(sub_fields)
-    return results
-
-
-def _get_sqla_column_type(field):
-    try:
-        coltype = _type_map[field.field_type]
-    except KeyError:
-        sqlalchemy.util.warn(
-            "Did not recognize type '%s' of column '%s'"
-            % (field.field_type, field.name)
-        )
-        coltype = sqlalchemy.types.NullType
-    else:
-        if field.field_type.endswith("NUMERIC"):
-            coltype = coltype(precision=field.precision, scale=field.scale)
-        elif field.field_type == "STRING" or field.field_type == "BYTES":
-            coltype = coltype(field.max_length)
-        elif field.field_type == "RECORD" or field.field_type == "STRUCT":
-            coltype = dict(
-                *(
-                    (subfield.name, _get_sqla_column_type(subfield))
-                    for subfield in field.fields
-                )
-            )
-        else:
-            coltype = coltype()
-
-    if field.mode == "REPEATED":
-        coltype = ARRAY(coltype)
-
-    return coltype
-
-
-def get_columns(bq_schema):
-    fields = _get_transitive_schema_fields(bq_schema)
-    return [
-        {
-            "name": field.name,
-            "type": _get_sqla_column_type(field),
-            "nullable": field.mode == "NULLABLE" or field.mode == "REPEATED",
-            "comment": field.description,
-            "default": None,
-            "precision": field.precision,
-            "scale": field.scale,
-            "max_length": field.max_length,
-        }
-        for field in fields
-    ]

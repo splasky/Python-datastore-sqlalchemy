@@ -238,22 +238,46 @@ def test_get_table_names_empty():
 def test_parse_url_extracts_database():
     url = make_url("datastore://my-project/?database=my-db")
     result = parse_url(url)
-    assert len(result) == 10
-    assert result[9] == "my-db"
+    assert result.database_id == "my-db"
 
 
 def test_parse_url_no_database():
     url = make_url("datastore://my-project/")
     result = parse_url(url)
-    assert len(result) == 10
-    assert result[9] is None
+    assert result.database_id is None
 
 
 def test_parse_url_database_with_location():
     url = make_url("datastore://my-project/?database=my-db&location=us-east1")
     result = parse_url(url)
-    assert result[9] == "my-db"
-    assert result[1] == "us-east1"
+    assert result.database_id == "my-db"
+    assert result.location == "us-east1"
+
+
+def test_parse_url_connection_options():
+    url = make_url(
+        "datastore://project/dataset?arraysize=20&list_tables_page_size=30"
+        "&credentials_path=key.json&credentials_base64=encoded&user_supplied_client=true"
+    )
+    options = parse_url(url)
+    assert options.project_id == "project"
+    assert options.dataset_id == "dataset"
+    assert options.arraysize == 20
+    assert options.list_tables_page_size == 30
+    assert options.credentials_path == "key.json"
+    assert options.credentials_base64 == "encoded"
+    assert options.user_supplied_client
+
+
+@pytest.mark.parametrize("name", ["arraysize", "list_tables_page_size"])
+def test_parse_url_rejects_invalid_integer(name):
+    with pytest.raises(ValueError, match=name):
+        parse_url(make_url(f"datastore://project/?{name}=invalid"))
+
+
+def test_parse_url_rejects_bigquery_options():
+    with pytest.raises(ValueError, match="Unsupported Datastore URL options: destination, dry_run"):
+        parse_url(make_url("datastore://project/?destination=p.d.t&dry_run=true"))
 
 
 # ---------------------------------------------------------------------------
