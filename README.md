@@ -43,7 +43,7 @@ Feel free to open issues and pull requests on GitHub.
 
 ## Development
 
-This project supports Python 3.11 and newer. It uses a uv-managed virtual environment by default. The lockfile is tracked so local development and CI use the same dependency resolution.
+CI tests Python 3.11 through 3.15. The package requires Python 3.11 or newer. uv defaults to Python 3.15 for local development. The lockfile is tracked so local development and CI use the same dependency resolution.
 
 Install the development environment:
 ```bash
