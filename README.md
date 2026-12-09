@@ -63,9 +63,3 @@ GCLOUD_PATH=/path/to/google-cloud-sdk/bin/gcloud uv run pytest
 ## Development Notes
 
 - [Develop a SQLAlchemy and its dialects](https://hackmd.io/lsBW5GCVR82SORyWZ1cssA?view)
-
-### Query syntax verified by integration tests
-
-The Datastore emulator tests check mixed `AND` and `OR` predicates, `IS NULL`
-and `IS NOT NULL` filters, and counts over filtered subqueries through both
-SQL `SELECT COUNT(*)` and GQL `AGGREGATE COUNT(*) OVER`.
