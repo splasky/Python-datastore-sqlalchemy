@@ -786,7 +786,7 @@ class Cursor:
         return sorted(rows, key=cmp_to_key(compare_rows))
 
     def _execute_fallback_query(
-        self, original_statement: str, gql_statement: str
+        self, original_statement: str, gql_statement: str, *, warn_missing_index: bool = True
     ):
         """Execute a fallback query when the original fails due to missing index.
 
@@ -800,8 +800,9 @@ class Cursor:
             "increase query and egress costs. Consider adding the required "
             "composite index to avoid this."
         )
-        logging.warning("%s Original GQL: %s", warning_msg, gql_statement)
-        self.warnings.append(warning_msg)
+        if warn_missing_index:
+            logging.warning("%s Original GQL: %s", warning_msg, gql_statement)
+            self.warnings.append(warning_msg)
 
         # Build simple query to fetch all data from the table
         fallback_query = self._extract_table_only_query(gql_statement)
@@ -1017,6 +1018,10 @@ class Cursor:
                     if key_id is not None:
                         return str(last_path.get("id")) == key_id
             return False
+
+        not_null_match = re.fullmatch(r"(\w+)\s+IS\s+NOT\s+NULL", condition, re.IGNORECASE)
+        if not_null_match:
+            return context.get(not_null_match.group(1)) is not None
 
         # Handle BLOB equality (before generic handlers, since BLOB literal
         # would confuse the generic _parse_literal path)
@@ -1357,11 +1362,11 @@ class Cursor:
             return
 
         # Check if we need client-side filtering (check converted GQL)
-        needs_filter = self._needs_client_side_filter(gql_statement)
-        if needs_filter:
-            # Get base query without unsupported WHERE conditions
-            base_query = self._extract_base_query_for_filter(gql_statement)
-            gql_statement = self._convert_sql_to_gql(base_query)
+        if self._needs_client_side_filter(gql_statement) or re.search(
+            r"\bIS\s+NOT\s+NULL\b", statement, re.IGNORECASE
+        ):
+            self._execute_fallback_query(statement, statement, warn_missing_index=False)
+            return
 
         # Execute GQL query
         response = self._execute_gql_request(gql_statement)
@@ -1412,13 +1417,6 @@ class Cursor:
             selected_columns = self._parse_select_columns(statement)
 
             rows, fields = ParseEntity.parse(data, selected_columns)
-
-            # Apply client-side filtering if needed.
-            # Use the original statement (not the converted GQL) to preserve
-            # binary data inside BLOB literals that whitespace normalization
-            # in _convert_sql_to_gql would corrupt.
-            if needs_filter:
-                rows = self._apply_client_side_filter(rows, fields, statement)
 
             fields = list(fields.values())
             self._query_data = iter(rows)
