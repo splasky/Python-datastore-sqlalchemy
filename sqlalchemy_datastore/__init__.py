@@ -18,8 +18,9 @@
 # CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 from .base import CloudDatastoreDialect
+from importlib.metadata import version
 
-__version__ = "0.0.5"
+__version__ = version("python-datastore-sqlalchemy")
 
 __all__ = [
     "__version__",
