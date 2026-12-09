@@ -122,30 +122,19 @@ class CloudDatastoreDialect(default.DefaultDialect):
 
     def create_connect_args(self, url):
         """Parses the connection URL and returns args for the DBAPI connect function."""
-        (
-            self.project_id,
-            location,
-            dataset_id,
-            arraysize,
-            credentials_path,
-            credentials_base64,
-            provided_job_config,
-            list_tables_page_size,
-            user_supplied_client,
-            database_id,
-        ) = parse_url(url)
+        options = parse_url(url)
+        self.project_id = options.project_id
+        self.arraysize = options.arraysize or self.arraysize
+        self.list_tables_page_size = options.list_tables_page_size or self.list_tables_page_size
+        self.location = options.location or self.location
 
-        self.arraysize = arraysize or self.arraysize
-        self.list_tables_page_size = list_tables_page_size or self.list_tables_page_size
-        self.location = location or self.location
-
-        self.credentials_path = credentials_path
-        self.credentials_base64 = credentials_base64 or self.credentials_base64
-        self.dataset_id = dataset_id
-        self.database_id = database_id
+        self.credentials_path = options.credentials_path
+        self.credentials_base64 = options.credentials_base64 or self.credentials_base64
+        self.dataset_id = options.dataset_id
+        self.database_id = options.database_id
         self.billing_project_id = self.billing_project_id or self.project_id
 
-        if user_supplied_client:
+        if options.user_supplied_client:
             return ([], {})
         else:
             client, credentials = create_datastore_client(
