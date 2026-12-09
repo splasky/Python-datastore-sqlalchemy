@@ -887,21 +887,14 @@ class Cursor:
         self, rows: List[Tuple], fields: Dict[str, Any], statement: str
     ) -> List[Tuple]:
         """Apply client-side filtering for unsupported WHERE conditions."""
-        # Parse WHERE clause and apply filters
-        upper = statement.upper()
-        where_idx = upper.find(" WHERE ")
-        if where_idx < 0:
+        where_match = re.search(
+            r"\sWHERE\s+(.*?)(?=\s+(?:ORDER\s+BY|LIMIT|OFFSET)\s|$)",
+            statement,
+            re.IGNORECASE | re.DOTALL,
+        )
+        if where_match is None:
             return rows
-
-        # Find end of WHERE clause
-        end_patterns = [" ORDER BY ", " LIMIT ", " OFFSET "]
-        end_idx = len(statement)
-        for pattern in end_patterns:
-            idx = upper.find(pattern, where_idx)
-            if idx > 0 and idx < end_idx:
-                end_idx = idx
-
-        where_clause = statement[where_idx + 7 : end_idx].strip()
+        where_clause = where_match.group(1).strip()
         field_names = list(fields.keys())
 
         # Apply filter
@@ -1080,7 +1073,7 @@ class Cursor:
 
         # Handle IN / IN ARRAY
         in_match = re.match(
-            r"(\w+)\s+IN\s+(?:ARRAY\s*)?\(([^)]+)\)",
+            r"(?:\w+\.)?(\w+)\s+IN\s+(?:ARRAY\s*)?\(([^)]+)\)",
             condition, re.IGNORECASE,
         )
         if in_match:
@@ -1088,7 +1081,7 @@ class Cursor:
             values_str = in_match.group(2)
             values = self._parse_value_list(values_str)
             field_val = context.get(field)
-            return field_val in values
+            return field_val is not None and field_val in values
 
         # Handle != and <>
         neq_match = re.match(r"(\w+)\s*(?:!=|<>)\s*(.+)", condition, re.IGNORECASE)
