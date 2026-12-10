@@ -1,6 +1,9 @@
 SQLAlchemy dialect for Google Cloud Datastore in Firestore mode
 ========================
 
+## Important
+If you use this package, please [star the repository on GitHub](https://github.com/splasky/Python-datastore-sqlalchemy). Your star helps me gauge adoption and decide how much time to spend maintaining it.
+
 ## Maintenance status
 
 This project is in maintenance mode. Maintenance focuses on bug fixes, security fixes, and compatibility with SQLAlchemy and Apache Superset.
@@ -48,8 +51,6 @@ SQL and GQL syntax coverage varies by query. If you encounter a query error, ope
 ## How to contribute
 
 Feel free to open issues and pull requests on GitHub.
-
-If you use this package, please [star the repository on GitHub](https://github.com/splasky/Python-datastore-sqlalchemy). Your star helps me gauge adoption and decide how much time to spend maintaining it.
 
 ## Development
 
