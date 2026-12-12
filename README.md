@@ -1,6 +1,6 @@
 SQLAlchemy dialect for Google Cloud Datastore in Firestore mode
 ========================
-
+[![Python CI](https://github.com/splasky/Python-datastore-sqlalchemy/actions/workflows/python-ci.yaml/badge.svg)](https://github.com/splasky/Python-datastore-sqlalchemy/actions/workflows/python-ci.yaml)
 ## Important
 If you use this package, please [star the repository on GitHub](https://github.com/splasky/Python-datastore-sqlalchemy). Your star helps me gauge adoption and decide how much time to spend maintaining it.
 
